@@ -1,0 +1,10 @@
+{
+  "name": "visual-review",
+  "version": "0.1.0",
+  "description": "Screenshot pages, hand them to a person on the Review page, and apply the verdicts and pinned comments they send back.",
+  "author": {
+    "name": "xD1Fafa",
+    "url": "https://github.com/xD1Fafa"
+  },
+  "keywords": ["review", "screenshots", "ui", "human-in-the-loop"]
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "design-review-tools",
+  "description": "Skills that connect Claude Code to two browser tools: the Review page for human visual review, and the Workflow designer for planning agent workflows.",
+  "owner": {
+    "name": "xD1Fafa",
+    "url": "https://github.com/xD1Fafa"
+  },
+  "plugins": [
+    {
+      "name": "visual-review",
+      "description": "Screenshot pages, hand them to a person on the Review page, and apply the verdicts and pinned comments they send back.",
+      "source": "./plugins/visual-review",
+      "category": "productivity"
+    },
+    {
+      "name": "workflow-designer",
+      "description": "Set up an agent workflow exported from the Workflow designer, as a Conductor workflow or as a subagent plan, with the user's approval before anything runs.",
+      "source": "./plugins/workflow-designer",
+      "category": "productivity"
+    }
+  ]
+}
