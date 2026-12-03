@@ -1,7 +1,7 @@
 {
   "name": "workflow-designer",
-  "version": "0.1.0",
-  "description": "Set up an agent workflow exported from the Workflow designer, as a Conductor workflow or as a subagent plan, with the user's approval before anything runs.",
+  "version": "0.2.0",
+  "description": "Sketch agent workflows in a bundled designer, then set them up as a Conductor workflow or a step-by-step plan, with approval before anything runs.",
   "author": {
     "name": "xD1Fafa",
     "url": "https://github.com/xD1Fafa"

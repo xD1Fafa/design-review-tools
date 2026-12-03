@@ -3,6 +3,9 @@
 Usage:
   python make_review_set.py --title "Release 2.4" --out review.json shots/home.png shots/pricing.png
   python make_review_set.py --title "Release 2.4" --out review.json --spec items.json
+  python make_review_set.py --title "Release 2.4" --html review.html --spec items.json
+
+--html writes the Review page itself with the set built in: open that one file in a browser, nothing to drop.
 
 A spec is a JSON list of items: {"id", "title", "image" (a file path), "url", "text", "group"}; only "image" or "text" is needed.
 Image paths in a spec are relative to the spec file and must stay inside its folder. Without a spec, each image becomes one
@@ -16,6 +19,7 @@ from pathlib import Path
 
 LIMIT = 4_500_000  # the page keeps about 5 MB in the browser; larger sets work but must be exported before closing
 MAX_IMAGE = 20_000_000
+TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "review.html"
 TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif"}
 
 
@@ -74,17 +78,32 @@ def build(title, images=(), spec=None):
     return {"title": title, "items": items}
 
 
+def page(review_set, template=TEMPLATE):
+    """The Review page with the set embedded. Every < is escaped so text in the set cannot close the script tag."""
+    html = Path(template).read_text(encoding="utf-8")
+    if html.count("<script>") != 1:
+        sys.exit(f"Unexpected template: {template}")
+    data = json.dumps(review_set, ensure_ascii=False).replace("<", "\\u003c")
+    return html.replace("<script>", f"<script>window.REVIEW_SET={data};</script>\n<script>", 1)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("images", nargs="*")
     ap.add_argument("--title", default="Review")
     ap.add_argument("--spec")
-    ap.add_argument("--out", default="review.json")
+    ap.add_argument("--out", help="write the set as JSON, to drop on the Review page")
+    ap.add_argument("--html", help="write the Review page with the set built in")
     a = ap.parse_args(argv)
-    text = json.dumps(build(a.title, a.images, a.spec), ensure_ascii=False)
-    Path(a.out).write_text(text, encoding="utf-8")
+    if not (a.out or a.html):
+        a.out = "review.json"
+    review_set = build(a.title, a.images, a.spec)
+    text = json.dumps(review_set, ensure_ascii=False)
+    for target, content in ((a.out, text), (a.html, a.html and page(review_set))):
+        if target:
+            Path(target).write_text(content, encoding="utf-8")
+            print(f"Wrote {target}: {len(review_set['items'])} items")
     size = len(text.encode("utf-8"))
-    print(f"Wrote {a.out}: {len(json.loads(text)['items'])} items, {size / 1e6:.1f} MB")
     if size > LIMIT:
         print("Warning: larger than the browser can keep. The review works, but export it before closing the page.")
 

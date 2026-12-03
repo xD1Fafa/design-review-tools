@@ -1,7 +1,7 @@
 {
   "name": "visual-review",
-  "version": "0.1.0",
-  "description": "Screenshot pages, hand them to a person on the Review page, and apply the verdicts and pinned comments they send back.",
+  "version": "0.2.0",
+  "description": "Screenshot pages, build a one-file Review page with them, and apply the verdicts and pinned comments the person sends back.",
   "author": {
     "name": "xD1Fafa",
     "url": "https://github.com/xD1Fafa"

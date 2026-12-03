@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm review tool, same family as the Workflow designer
+   IDEA a light table: one item large in the middle, the stack on the left, the verdict on the right
+   PICTURE the item under review (usually a website screenshot), large, with numbered pins on it
+   COLOUR warm white ground, white panels, graphite ink; green approved, brick needs changes, grey open
+   TYPE Inter throughout, 600 for names
+   LAYOUT laptop: list | stage | verdict panel; phone: stage, verdict, list stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#141413);--panel:light-dark(#ffffff,#1d1c1a);--card:light-dark(#ffffff,#232220);--ink:light-dark(#1b1a18,#ecebe7);--mute:light-dark(#77736c,#9c988f);--line:light-dark(#e4e1db,#2f2d2a);--line2:light-dark(#d2cec6,#3d3a36);--dot:light-dark(#d9d5cd,#2c2a27);--field:light-dark(#f6f5f2,#171615);--brick:#d2452a;--brick-ring:light-dark(#d2452a2e,#d2452a55);--ok:light-dark(#2e8b57,#5fc28d);--ok-ring:light-dark(#2e8b5726,#5fc28d40);--open:light-dark(#a8a39a,#6b675f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:10px max(16px,1.6vw);border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:20px;line-height:1.1;margin:0 10px 0 0;font-weight:600;letter-spacing:-.02em}
+.tools{display:flex;align-items:center;gap:4px}
+.sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;font-size:13px;font-weight:500;line-height:1;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
+.btn svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.btn:hover{background:var(--field);border-color:var(--line2)}
+.btn:active{background:var(--line)}
+.btn.icon{width:32px;padding:0;border-color:transparent;background:none;color:var(--mute)}
+.btn.icon:hover{color:var(--ink);background:var(--field)}
+.btn.quiet{border-color:transparent;background:none;color:var(--mute);padding:0 8px}
+.btn.quiet:hover{color:var(--ink);background:var(--field)}
+.btn.primary{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.btn.primary:hover{background:color-mix(in srgb,var(--ink) 86%,var(--panel))}
+.btn:disabled,.btn:disabled:hover{opacity:.35;cursor:default;background:none;color:var(--mute)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tab:focus-visible,.row:focus-visible{outline:2px solid var(--brick);outline-offset:1px}
+.count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:64px;text-align:center}
+.bar{flex:0 1 160px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.tabs{display:flex;gap:2px;padding:3px;border-radius:9px;background:var(--field);border:1px solid var(--line)}
+.tab{height:26px;padding:0 10px;white-space:nowrap;border:0;border-radius:7px;background:none;cursor:pointer;font-size:12.5px;font-weight:500;color:var(--mute)}
+.tab[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0000001a}
+.main{display:grid;grid-template-columns:260px minmax(0,1fr) 320px;min-height:0}
+.main.nolist{grid-template-columns:0 minmax(0,1fr) 320px}
+.list{border-right:1px solid var(--line);background:var(--panel);overflow:auto;padding:8px}
+.nolist .list{visibility:hidden;padding:0;border:0}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:6px;border:0;border-radius:9px;background:none;cursor:pointer;text-align:left}
+.row:hover{background:var(--field)}
+.row.cur{background:var(--field);box-shadow:inset 0 0 0 1px var(--line2)}
+.thumb{width:52px;height:36px;border-radius:6px;border:1px solid var(--line);background:var(--field) center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-size:11px}
+.rt,.rs{display:block}
+.rt{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sd{width:8px;height:8px;border-radius:50%;background:var(--open)}
+.st-approved .sd,.sd.st-approved{background:var(--ok)}
+.st-changes .sd,.sd.st-changes{background:var(--brick)}
+.empty{padding:16px 10px;color:var(--mute);font-size:13px}
+.stage{position:relative;overflow:auto;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.1px,transparent 1.3px);background-size:20px 20px;display:grid;place-items:center;padding:28px}
+.stage.actual{place-items:start center}
+.shot{position:relative;display:inline-block;max-width:100%;line-height:0;border-radius:10px;box-shadow:0 1px 3px #0000001f,0 10px 30px #00000014;background:var(--card);cursor:crosshair}
+.shot img{display:block;max-width:100%;max-height:calc(100vh - 150px);border-radius:10px}
+.actual .shot img{max-width:none;max-height:none}
+.pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--brick);color:#fff;border:2px solid #fff;box-shadow:0 2px 6px #0000004d;cursor:pointer;display:grid;place-items:center;font-size:12px;font-weight:600;line-height:1}
+.pin span{transform:rotate(45deg)}
+.pin.on{outline:3px solid var(--brick-ring)}
+.doc{width:min(720px,100%);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px 28px;line-height:1.6}
+.doc h2{font-size:20px;margin:0 0 8px;font-weight:600;letter-spacing:-.01em}
+.doc a{color:inherit;overflow-wrap:anywhere}
+.doc p{white-space:pre-wrap;margin:10px 0 0}
+.side{border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.card>summary{list-style:none;display:flex;align-items:center;min-height:44px;padding:0 12px 0 14px;cursor:pointer;font-weight:600;font-size:13px;user-select:none}
+.card>summary::-webkit-details-marker{display:none}
+.card>summary:focus-visible{outline:2px solid var(--brick);outline-offset:-2px;border-radius:12px}
+.card .meta{margin-left:auto;font-weight:400;color:var(--mute);font-size:12.5px}
+.card .chev{width:16px;height:16px;margin-left:10px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.card[open] .chev{transform:rotate(180deg)}
+.sec{padding:4px 14px 14px}
+.title{font-size:16px;font-weight:600;letter-spacing:-.01em;margin:2px 0 2px;overflow-wrap:anywhere}
+.sub{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
+.sub a{color:inherit}
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.vb{height:38px;border:1px solid var(--line);border-radius:9px;background:var(--panel);cursor:pointer;font-weight:500;font-size:13px;display:flex;align-items:center;justify-content:center;gap:7px}
+.vb:hover{background:var(--field)}
+.vb kbd{font:11px ui-monospace,Consolas,monospace;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:1px 4px}
+.vb.ok[aria-pressed=true]{border-color:var(--ok);background:var(--ok-ring);color:var(--ok)}
+.vb.no[aria-pressed=true]{border-color:var(--brick);background:var(--brick-ring);color:var(--brick)}
+label{display:block;font-size:12px;font-weight:500;color:var(--mute);margin:12px 0 5px}
+.f{width:100%;min-height:36px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);font-size:16px}
+textarea.f{min-height:84px;resize:vertical;line-height:1.45}
+.pins{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pins li{display:grid;grid-template-columns:22px minmax(0,1fr) 28px;gap:8px;align-items:start}
+.pins .n{width:22px;height:22px;border-radius:50%;background:var(--brick);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;margin-top:7px}
+.pins textarea{min-height:36px;height:36px;font-size:14px;resize:vertical}
+.hint{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+pre{margin:0;max-height:220px;overflow:auto;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:12px;font:12px/1.55 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.rowb{display:flex;gap:6px;margin-top:10px;justify-content:flex-end}
+.menu{position:absolute;z-index:5;min-width:190px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px #00000024}
+.mi{display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:0 10px;border:0;border-radius:7px;background:none;cursor:pointer;text-align:left;font-size:13.5px}
+.mi:hover,.mi:focus-visible{background:var(--field);outline:none}
+.drop{position:relative}
+.drop .menu{top:calc(100% + 6px);right:0}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px;padding:10px 12px}
+.keys kbd{font:12px ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:5px;padding:1px 6px;justify-self:start}
+.status{position:fixed;left:16px;bottom:14px;z-index:9;max-width:min(460px,calc(100% - 32px));margin:0;padding:8px 12px;border-radius:9px;background:var(--ink);color:var(--panel);font-size:12.5px;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;pointer-events:none}
+.status.show{opacity:1;transform:none}
+.status.err{background:var(--brick);color:#fff}
+.dropzone{position:fixed;inset:0;z-index:8;display:none;place-items:center;background:color-mix(in srgb,var(--bg) 80%,transparent);border:2px dashed var(--line2);font-size:16px;font-weight:500}
+.dragging .dropzone{display:grid}
+@media(max-width:900px){.main,.main.nolist{grid-template-columns:1fr;grid-template-rows:auto auto auto}.stage{min-height:50vh;order:1}.side{order:2;border-left:0;border-top:1px solid var(--line)}.list{order:3;border-right:0;border-top:1px solid var(--line)}.nolist .list{display:none}html,body{height:auto}.app{height:auto}.right{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>Review</h1>
+  <div class="tools">
+    <button class="btn icon" id="toggleList" title="Show or hide the list (L)" aria-label="Show or hide the list"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="btn icon" id="prev" title="Previous (←)" aria-label="Previous item"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <span class="count" id="count"></span>
+    <button class="btn icon" id="next" title="Next (→)" aria-label="Next item"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="bar" id="bar" title="Progress" aria-hidden="true"></div>
+  <div class="tabs" role="tablist" aria-label="Filter">
+    <button class="tab" role="tab" data-f="all" aria-selected="true">All</button>
+    <button class="tab" role="tab" data-f="open" aria-selected="false">Open</button>
+    <button class="tab" role="tab" data-f="changes" aria-selected="false">Needs changes</button>
+    <button class="tab" role="tab" data-f="approved" aria-selected="false">Approved</button>
+  </div>
+  <div class="right">
+    <button class="btn icon" id="fit" title="Fit or actual size (F)" aria-label="Fit or actual size"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <div class="drop">
+      <button class="btn icon" id="keysBtn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts" aria-expanded="false"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg></button>
+      <div class="menu keys" id="keys" hidden>
+        <kbd>← →</kbd><span>Previous, next</span><kbd>A</kbd><span>Approve</span><kbd>X</kbd><span>Needs changes</span><kbd>U</kbd><span>Back to open</span><kbd>N</kbd><span>Next open item</span><kbd>C</kbd><span>Write a note</span><kbd>F</kbd><span>Fit or actual size</span><kbd>L</kbd><span>Show or hide the list</span><span style="grid-column:1/-1;color:var(--mute)">Click the image to pin a comment.</span>
+      </div>
+    </div>
+    <button class="btn" id="importBtn"><svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>Add</button>
+    <input type="file" id="file" accept="image/*,.json,application/json" multiple hidden>
+  </div>
+</header>
+<div class="main" id="main">
+  <nav class="list" id="list" aria-label="Items"></nav>
+  <section class="stage" id="stage" aria-label="Item under review"></section>
+  <aside class="side">
+    <details class="card" id="pItem" open>
+      <summary><span>Verdict</span><span class="meta" id="vMeta"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="sec" id="item"></div>
+    </details>
+    <details class="card" id="pOut">
+      <summary><span>Export</span><span class="meta" id="oMeta">Markdown</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="sec">
+        <div class="tabs" role="tablist" style="margin:8px 0 10px"><button class="tab" role="tab" data-x="md" aria-selected="true" style="flex:1">Markdown</button><button class="tab" role="tab" data-x="json" aria-selected="false" style="flex:1">JSON</button></div>
+        <pre id="out"></pre>
+        <div class="rowb"><button class="btn quiet" id="dl" hidden>Download</button><button class="btn primary" id="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>Copy</button></div>
+      </div>
+    </details>
+    <details class="card" id="pSet">
+      <summary><span>Review set</span><span class="meta" id="sMeta"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="sec">
+        <label for="setTitle">Name</label><input class="f" id="setTitle">
+        <p class="hint">Add screenshots by dropping, pasting (Ctrl+V) or the Add button. A JSON file loads a whole set from another project; see the README for its format.</p>
+        <div class="rowb"><button class="btn quiet" id="clearAll">Start empty</button></div>
+      </div>
+    </details>
+  </aside>
+</div>
+</div>
+<div class="dropzone" aria-hidden="true">Drop screenshots or a review JSON</div>
+<p class="status" id="st" role="status"></p>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'';
+const safeImg=u=>{u=String(u||'').trim();return /^(data:image\/(png|jpeg|gif|webp|svg\+xml)[;,]|blob:|https:\/\/[^\/])/i.test(u)||(/^(\.{1,2}\/)?[\w.-]+(\/[\w.-]+)*$/.test(u)&&!/^\.*\//.test(u.replace(/^\.{1,2}\//,'')))?u:''};
+// css url(): percent-encode the characters that could end the url( ) or the quoted string
+const cssUrl=u=>u.replace(/[\\'"()\s<>]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0'));
+// sample screenshots, drawn inline so the page works offline
+const shot=(body,w=1280,h=800)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Arial,sans-serif"><rect width="${w}" height="${h}" fill="#fbfaf8"/>${body}</svg>`);
+const nav='<rect width="1280" height="72" fill="#fff"/><rect y="72" width="1280" height="1" fill="#e6e2dc"/><circle cx="64" cy="36" r="14" fill="#1f5f8b"/><text x="88" y="42" font-size="20" font-weight="700" fill="#1b1a18">Northwind</text><text x="760" y="42" font-size="16" fill="#555">Product</text><text x="860" y="42" font-size="16" fill="#555">Pricing</text><text x="950" y="42" font-size="16" fill="#555">Docs</text><rect x="1060" y="18" width="160" height="38" rx="8" fill="#1b1a18"/><text x="1140" y="42" font-size="15" fill="#fff" text-anchor="middle">Start free</text>';
+const SAMPLE={title:'Northwind website, release 2.4',items:[
+ {id:'home',title:'Home page',url:'https://example.com/',text:'Desktop, 1280 px wide.',group:'Desktop',image:shot(nav+'<text x="96" y="250" font-size="54" font-weight="700" fill="#1b1a18">Ship workflows</text><text x="96" y="316" font-size="54" font-weight="700" fill="#1b1a18">your team trusts</text><text x="96" y="376" font-size="20" fill="#666">Plan, review and approve every change in one place.</text><rect x="96" y="420" width="180" height="52" rx="10" fill="#d2452a"/><text x="186" y="452" font-size="17" fill="#fff" text-anchor="middle">Get started</text><rect x="700" y="160" width="480" height="380" rx="18" fill="#eef3f8"/><rect x="740" y="200" width="400" height="40" rx="8" fill="#fff"/><rect x="740" y="260" width="300" height="120" rx="10" fill="#d7e5f1"/><rect x="740" y="400" width="400" height="100" rx="10" fill="#fff"/><text x="96" y="640" font-size="15" fill="#999">Trusted by 2,000 teams</text>')},
+ {id:'pricing',title:'Pricing',url:'https://example.com/pricing',text:'Check the plan names and that the yearly toggle is visible.',group:'Desktop',image:shot(nav+'<text x="640" y="190" font-size="40" font-weight="700" fill="#1b1a18" text-anchor="middle">Simple pricing</text>'+[0,1,2].map(i=>`<rect x="${130+i*350}" y="250" width="320" height="420" rx="16" fill="#fff" stroke="${i===1?'#d2452a':'#e6e2dc'}" stroke-width="${i===1?3:1}"/><text x="${160+i*350}" y="300" font-size="22" font-weight="700" fill="#1b1a18">${['Starter','Team','Business'][i]}</text><text x="${160+i*350}" y="360" font-size="40" font-weight="700" fill="#1b1a18">${['$0','$29','$79'][i]}</text><rect x="${160+i*350}" y="590" width="260" height="46" rx="9" fill="${i===1?'#d2452a':'#1b1a18'}"/>`).join(''))},
+ {id:'checkout',title:'Checkout on mobile',url:'https://example.com/checkout',text:'iPhone size, 390 px wide.',group:'Mobile',image:shot('<rect width="390" height="64" fill="#fff"/><text x="20" y="40" font-size="18" font-weight="700" fill="#1b1a18">Checkout</text><rect x="20" y="96" width="350" height="48" rx="8" fill="#fff" stroke="#e6e2dc"/><rect x="20" y="160" width="350" height="48" rx="8" fill="#fff" stroke="#e6e2dc"/><rect x="20" y="224" width="166" height="48" rx="8" fill="#fff" stroke="#e6e2dc"/><rect x="204" y="224" width="166" height="48" rx="8" fill="#fff" stroke="#e6e2dc"/><text x="20" y="320" font-size="14" fill="#999">Total</text><text x="370" y="320" font-size="18" font-weight="700" fill="#1b1a18" text-anchor="end">$29.00</text><rect x="20" y="740" width="350" height="52" rx="10" fill="#d2452a"/><text x="195" y="772" font-size="16" fill="#fff" text-anchor="middle">Pay now</text>',390,844)},
+ {id:'release-notes',title:'Release notes text',text:'Release 2.4 adds review pins, faster exports and a new pricing page.\n\nCheck tone and that every feature listed is actually shipped.',group:'Copy'}]};
+let S,cur=0,filter='all',outTab='md',fit=true,activePin=-1,lastSet=null;
+const normItems=items=>items.filter(x=>x&&typeof x==='object').map((x,i)=>({id:String(x.id??'item'+(i+1)),title:String(x.title??''),url:String(x.url??''),image:String(x.image??''),text:String(x.text??''),group:String(x.group??'')}));
+const EMB=window.REVIEW_SET&&Array.isArray(window.REVIEW_SET.items)?window.REVIEW_SET:null,KEY='review-page'+(EMB?':'+String(EMB.title||'set'):'');
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(EMB)return{title:String(EMB.title||'Review'),items:normItems(EMB.items),reviews:(d&&d.reviews)||{}};
+  if(d&&Array.isArray(d.items))return d;return{title:SAMPLE.title,items:JSON.parse(JSON.stringify(SAMPLE.items)),reviews:{}}}
+// shortcut: localStorage holds roughly 5 MB, so many large screenshots may not be kept; export before closing, or move to IndexedDB if this becomes common
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){say('Too large to keep in this browser. Export your review before closing.',true)}}
+S=load();S.reviews=S.reviews||{};
+const rv=it=>{let r=S.reviews[it.id];if(!r||typeof r!=='object')r=S.reviews[it.id]={status:'open',note:'',pins:[]};
+  if(!['open','approved','changes'].includes(r.status))r.status='open';if(!Array.isArray(r.pins))r.pins=[];r.note=String(r.note??'');
+  r.pins=r.pins.filter(p=>p&&typeof p==='object').map(p=>({x:Math.min(100,Math.max(0,+p.x||0)),y:Math.min(100,Math.max(0,+p.y||0)),text:String(p.text??'')}));return r};
+const shown=()=>S.items.map((it,i)=>[it,i]).filter(([it])=>filter==='all'||rv(it).status===filter);
+const ST={open:'Open',approved:'Approved',changes:'Needs changes'};
+let sayT;function say(m,err){const st=$('st');st.textContent=m;st.className='status show'+(err?' err':'');clearTimeout(sayT);sayT=setTimeout(()=>st.classList.remove('show'),err?7000:3500)}
+function render(){
+  if(cur>=S.items.length)cur=Math.max(0,S.items.length-1);
+  const list=shown();
+  $('list').innerHTML=list.length?list.map(([it,i])=>{const r=rv(it),img=safeImg(it.image);
+    return `<button class="row st-${r.status}${i===cur?' cur':''}" data-i="${i}"><span class="thumb"${img?` style="background-image:url('${esc(cssUrl(img))}')"`:''}>${img?'':'Aa'}</span><span><span class="rt">${esc(it.title||'Untitled')}</span><span class="rs">${esc(ST[r.status])}${r.pins.length?' · '+r.pins.length+(r.pins.length>1?' pins':' pin'):''}</span></span><span class="sd"></span></button>`}).join(''):`<p class="empty">${S.items.length?'Nothing in this filter.':'No items yet. Drop or paste screenshots, or press Add.'}</p>`;
+  const it=S.items[cur],n=S.items.length,done=S.items.filter(x=>rv(x).status!=='open').length;
+  $('count').textContent=n?`${cur+1} / ${n}`:'0 / 0';$('prev').disabled=cur<=0;$('next').disabled=cur>=n-1;
+  const c={approved:0,changes:0};S.items.forEach(x=>{const s=rv(x).status;if(c[s]!=null)c[s]++});
+  $('bar').innerHTML=n?`<i style="width:${c.approved/n*100}%;background:var(--ok)"></i><i style="width:${c.changes/n*100}%;background:var(--brick)"></i>`:'';
+  $('bar').title=`${c.approved} approved, ${c.changes} need changes, ${n-done} open`;
+  $('sMeta').textContent=n+(n===1?' item':' items');
+  stage(it);panel(it);out();save();
+}
+function stage(it){const st=$('stage');st.classList.toggle('actual',!fit);
+  if(!it){st.innerHTML='<div class="doc"><h2>Nothing to review yet</h2><p>Drop screenshots here, paste one with Ctrl+V, or press Add. A JSON file loads a whole review set.</p></div>';return}
+  const r=rv(it),img=safeImg(it.image),url=safeUrl(it.url);
+  if(img){st.innerHTML=`<div class="shot" id="shot"><img src="${esc(img)}" alt="${esc(it.title||'Screenshot')}" draggable="false">${r.pins.map((p,i)=>`<button class="pin${i===activePin?' on':''}" data-p="${i}" style="left:${p.x}%;top:${p.y}%" title="${esc(p.text||'Pin '+(i+1))}" aria-label="Pin ${i+1}"><span>${i+1}</span></button>`).join('')}</div>`}
+  else st.innerHTML=`<article class="doc"><h2>${esc(it.title||'Untitled')}</h2>${url?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>`:''}<p>${esc(it.text||'')}</p></article>`;
+}
+function panel(it){const box=$('item');
+  if(!it){box.innerHTML='<p class="hint">Add an item to start.</p>';$('vMeta').textContent='';return}
+  const r=rv(it),url=safeUrl(it.url);$('vMeta').textContent=ST[r.status];
+  box.innerHTML=`<p class="title"></p><p class="sub">${esc(it.group||'')}${it.group&&url?' · ':''}${url?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//,''))}</a>`:''}</p>${it.text&&safeImg(it.image)?'<p class="hint" id="itText"></p>':''}
+  <div class="verdict"><button class="vb ok" id="vOk" aria-pressed="${r.status==='approved'}" title="Approve (A)">Approve</button><button class="vb no" id="vNo" aria-pressed="${r.status==='changes'}" title="Needs changes (X)">Needs changes</button></div>
+  <label for="note">Note</label><textarea class="f" id="note" placeholder="What should change, or why it is fine"></textarea>
+  ${safeImg(it.image)?`<label>Pins</label>${r.pins.length?'<ul class="pins" id="pins"></ul>':'<p class="hint" style="margin-top:0">Click the image to pin a comment to a spot.</p>'}`:''}`;
+  box.querySelector('.title').textContent=it.title||'Untitled';if($('itText'))$('itText').textContent=it.text;
+  $('note').value=r.note;$('note').oninput=e=>{r.note=e.target.value;out();save()};
+  $('vOk').onclick=()=>setStatus(r.status==='approved'?'open':'approved');$('vNo').onclick=()=>setStatus(r.status==='changes'?'open':'changes');
+  const ul=$('pins');if(ul){r.pins.forEach((p,i)=>{const li=document.createElement('li');li.innerHTML=`<span class="n">${i+1}</span><textarea class="f" aria-label="Pin ${i+1} comment" placeholder="Comment"></textarea><button class="btn icon" aria-label="Remove pin ${i+1}" title="Remove pin"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+    const ta=li.querySelector('textarea');ta.value=p.text||'';ta.oninput=()=>{p.text=ta.value;const pb=document.querySelector(`.pin[data-p="${i}"]`);if(pb)pb.title=ta.value;out();save()};ta.onfocus=()=>markPin(i);
+    li.querySelector('button').onclick=()=>{r.pins.splice(i,1);activePin=-1;render()};ul.append(li)})}
+}
+function markPin(i){activePin=i;document.querySelectorAll('.pin').forEach(b=>b.classList.toggle('on',+b.dataset.p===i))}
+function setStatus(s){const it=S.items[cur];if(!it)return;const r=rv(it);r.status=s;render();say(`${it.title||'Item'}: ${ST[s]}`)}
+function go(i){if(!S.items.length)return;cur=Math.max(0,Math.min(S.items.length-1,i));activePin=-1;render();const row=document.querySelector('.row.cur');if(row)row.scrollIntoView({block:'nearest'})}
+function step(d){const list=shown().map(([,i])=>i);if(!list.length)return;const pos=list.indexOf(cur);go(pos<0?list[0]:list[Math.max(0,Math.min(list.length-1,pos+d))])}
+function nextOpen(){const n=S.items.length;for(let k=1;k<=n;k++){const i=(cur+k)%n;if(rv(S.items[i]).status==='open'){go(i);return}}say('Every item has a verdict.')}
+// export
+function md(){const c={approved:[],changes:[],open:[]};S.items.forEach(it=>c[rv(it).status].push(it));
+  const L=[`# Review: ${S.title||'Untitled'}`,'',`${c.approved.length} approved, ${c.changes.length} need changes, ${c.open.length} open.`];
+  [['changes','Needs changes'],['open','Open'],['approved','Approved']].forEach(([k,h])=>{if(!c[k].length)return;L.push('',`## ${h}`);
+    c[k].forEach(it=>{const r=rv(it);L.push('',`### ${it.title||it.id}`);if(it.url)L.push(it.url);if(r.note)L.push('',r.note);r.pins.forEach((p,i)=>L.push(`${i+1}. ${p.text||'(no comment)'} (at ${Math.round(p.x)}% from left, ${Math.round(p.y)}% from top)`))})});
+  return L.join('\n')}
+function json(){return JSON.stringify({title:S.title||'',results:S.items.map(it=>{const r=rv(it);return{id:it.id,title:it.title||'',url:it.url||'',status:r.status,note:r.note,pins:r.pins.map(p=>({x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,comment:p.text||''}))}})},null,2)}
+function out(){$('out').textContent=outTab==='md'?md():json()}
+document.querySelectorAll('[data-x]').forEach(t=>t.onclick=()=>{outTab=t.dataset.x;document.querySelectorAll('[data-x]').forEach(x=>x.setAttribute('aria-selected',x===t));$('oMeta').textContent=t.textContent;out()});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').textContent);say('Copied.')}catch(e){say('Copy was blocked. Select the text and copy it by hand.',true)}};
+// import: images become items, a JSON file replaces the set (reviews with matching ids are kept)
+let nid=Date.now();
+function addImage(file){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>{S.items.push({id:'img'+(nid++),title:(file.name||'Pasted screenshot').replace(/\.[^.]+$/,''),image:fr.result});res()};fr.onerror=()=>res();fr.readAsDataURL(file)})}
+async function addFiles(files){let imgs=0;for(const f of files){
+  if(/\.json$/i.test(f.name)||f.type==='application/json'){try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.items))throw new Error('no items list');
+      lastSet=JSON.parse(JSON.stringify(S));S={title:String(d.title||f.name),items:normItems(d.items),reviews:Object.assign({},S.reviews)};
+      cur=0;say(`Loaded ${S.items.length} items from ${f.name}. Press Ctrl+Z to undo.`)}catch(e){say(`${f.name} is not a review set: ${e.message}.`,true)}}
+  else if(/^image\//.test(f.type)){await addImage(f);imgs++}}
+  if(imgs){cur=S.items.length-imgs;say(`Added ${imgs} screenshot${imgs>1?'s':''}.`)}$('setTitle').value=S.title||'';render()}
+$('importBtn').onclick=()=>$('file').click();$('file').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+let dragN=0;addEventListener('dragenter',e=>{if([...e.dataTransfer.types].includes('Files')){dragN++;document.body.classList.add('dragging')}});
+addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;document.body.classList.remove('dragging')}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dragN=0;document.body.classList.remove('dragging');if(e.dataTransfer.files.length)addFiles([...e.dataTransfer.files])});
+addEventListener('paste',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;const fs=[...(e.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type));if(fs.length){e.preventDefault();addFiles(fs)}});
+$('setTitle').value=S.title||'';$('setTitle').oninput=e=>{S.title=e.target.value;out();save()};
+$('clearAll').onclick=()=>{lastSet=JSON.parse(JSON.stringify(S));S={title:'',items:[],reviews:{}};cur=0;$('setTitle').value='';render();say('Started empty. Press Ctrl+Z to undo.')};
+// stage: click to pin, pins select
+$('stage').addEventListener('click',e=>{const pin=e.target.closest('.pin');const it=S.items[cur];if(!it)return;
+  if(pin){const i=+pin.dataset.p;markPin(i);const ta=document.querySelectorAll('#pins textarea')[i];if(ta){$('pItem').open=true;ta.focus({preventScroll:true})}return}
+  const img=e.target.closest('.shot img');if(!img)return;const b=img.getBoundingClientRect(),r=rv(it);
+  r.pins.push({x:(e.clientX-b.left)/b.width*100,y:(e.clientY-b.top)/b.height*100,text:''});activePin=r.pins.length-1;render();$('pItem').open=true;
+  const tas=document.querySelectorAll('#pins textarea');tas[tas.length-1]?.focus({preventScroll:true})});
+$('list').addEventListener('click',e=>{const row=e.target.closest('.row');if(row)go(+row.dataset.i)});
+document.querySelectorAll('[data-f]').forEach(t=>t.onclick=()=>{filter=t.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-selected',x===t));const l=shown();if(l.length&&!l.some(([,i])=>i===cur))cur=l[0][1];render()});
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('fit').onclick=()=>{fit=!fit;stage(S.items[cur])};
+$('toggleList').onclick=()=>$('main').classList.toggle('nolist');
+const keys=$('keys'),kb=$('keysBtn');kb.onclick=()=>{keys.hidden=!keys.hidden;kb.setAttribute('aria-expanded',String(!keys.hidden))};
+addEventListener('pointerdown',e=>{if(!keys.hidden&&!e.target.closest('.drop')){keys.hidden=true;kb.setAttribute('aria-expanded','false')}},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'){keys.hidden=true;if(/INPUT|TEXTAREA/.test(e.target.tagName))e.target.blur();return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&lastSet&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();S=lastSet;lastSet=null;cur=0;$('setTitle').value=S.title||'';render();say('Restored the previous set.');return}
+  if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  const k=e.key.toLowerCase(),m={arrowright:()=>step(1),arrowleft:()=>step(-1),j:()=>step(1),k:()=>step(-1),a:()=>setStatus('approved'),x:()=>setStatus('changes'),u:()=>setStatus('open'),n:nextOpen,f:()=>$('fit').click(),l:()=>$('toggleList').click(),c:()=>{$('pItem').open=true;$('note')?.focus()},'?':()=>kb.click()};
+  if(m[k]){e.preventDefault();m[k]()}});
+if(!window.claude){$('dl').hidden=false;$('dl').onclick=()=>{const f=outTab==='md'?['review.md','text/markdown']:['review.json','application/json'];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('out').textContent],{type:f[1]}));a.download=f[0];a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);say('Saved '+f[0])}}
+(async()=>{try{const d=await window.claude?.use?.('downloads');if(d){$('dl').hidden=false;$('dl').onclick=async()=>{const f=outTab==='md'?['review.md','text/markdown']:['review.json','application/json'];
+  try{await d.save({filename:f[0],data:new Blob([$('out').textContent],{type:f[1]})});say('Saved '+f[0])}catch(e){say('Download was declined.',true)}}}}catch(e){}})();
+render();
+}
+</script>
+</body>
+</html>

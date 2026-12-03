@@ -56,6 +56,16 @@ class MakeReviewSetTest(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(SystemExit):
                 m.build("T", spec=self.spec(bad))
 
+    def test_html_embeds_the_set_safely(self):
+        spec = self.spec([{"id": "x", "title": "</script><script>alert(1)</script>", "text": "t"}])
+        out = self.dir / "review.html"
+        m.main(["--title", "Run", "--spec", spec, "--html", str(out)])
+        html = out.read_text(encoding="utf-8")
+        self.assertEqual(html.count("<script>"), 2)  # the embedded set and the page's own script, nothing injected
+        self.assertIn("window.REVIEW_SET=", html)
+        self.assertNotIn("alert(1)</script>", html)
+        self.assertFalse((self.dir / "review.json").exists())  # --html alone writes no JSON
+
     def test_cli_writes_the_file(self):
         out = self.dir / "review.json"
         m.main(["--title", "Run", "--out", str(out), str(self.dir / "set/shots/home-page.png")])
