@@ -5,34 +5,59 @@ Usage:
   python make_review_set.py --title "Release 2.4" --out review.json --spec items.json
 
 A spec is a JSON list of items: {"id", "title", "image" (a file path), "url", "text", "group"}; only "image" or "text" is needed.
-Image paths in a spec are relative to the spec file. Without a spec, each image becomes one item named after its file.
+Image paths in a spec are relative to the spec file and must stay inside its folder. Without a spec, each image becomes one
+item named after its file. Only PNG, JPEG, WebP and GIF files are accepted, checked by extension and by content.
 """
 import argparse
 import base64
 import json
-import mimetypes
 import sys
 from pathlib import Path
 
 LIMIT = 4_500_000  # the page keeps about 5 MB in the browser; larger sets work but must be exported before closing
+MAX_IMAGE = 20_000_000
+TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif"}
 
 
-def data_url(path):
-    mime = mimetypes.guess_type(path.name)[0] or "image/png"
-    if not mime.startswith("image/"):
-        sys.exit(f"Not an image: {path}")
-    return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+def is_image(head, mime):
+    return {"image/png": head.startswith(b"\x89PNG\r\n\x1a\n"),
+            "image/jpeg": head.startswith(b"\xff\xd8\xff"),
+            "image/gif": head[:6] in (b"GIF87a", b"GIF89a"),
+            "image/webp": head[:4] == b"RIFF" and head[8:12] == b"WEBP"}[mime]
+
+
+def data_url(path, inside=None):
+    path = Path(path).resolve()
+    if inside is not None and not path.is_relative_to(Path(inside).resolve()):
+        sys.exit(f"Refused: {path} is outside the spec's folder")
+    mime = TYPES.get(path.suffix.lower())
+    if not mime:
+        sys.exit(f"Refused: {path.name} is not a PNG, JPEG, WebP or GIF file")
+    if not path.is_file():
+        sys.exit(f"Not found: {path}")
+    if path.stat().st_size > MAX_IMAGE:
+        sys.exit(f"Refused: {path.name} is larger than {MAX_IMAGE // 1_000_000} MB")
+    data = path.read_bytes()
+    if not is_image(data[:12], mime):
+        sys.exit(f"Refused: {path.name} does not contain {mime} data")
+    return f"data:{mime};base64," + base64.b64encode(data).decode("ascii")
 
 
 def build(title, images=(), spec=None):
     items = []
     if spec:
         base = Path(spec).parent
-        for i, raw in enumerate(json.loads(Path(spec).read_text(encoding="utf-8"))):
+        try:
+            raw_items = json.loads(Path(spec).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            sys.exit(f"Cannot read spec {spec}: {e}")
+        if not isinstance(raw_items, list) or not all(isinstance(r, dict) for r in raw_items):
+            sys.exit("A spec must be a JSON list of objects")
+        for i, raw in enumerate(raw_items):
             item = {k: str(raw[k]) for k in ("id", "title", "url", "text", "group") if raw.get(k)}
             item.setdefault("id", f"item{i + 1}")
             if raw.get("image"):
-                item["image"] = data_url(base / raw["image"])
+                item["image"] = data_url(base / str(raw["image"]), inside=base)
             if "image" not in item and "text" not in item:
                 sys.exit(f"Item {item['id']} has neither image nor text")
             items.append(item)

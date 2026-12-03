@@ -10,7 +10,7 @@ A plugin marketplace with two plugins. Each adds one skill that connects Claude 
 ## Install
 
 ```bash
-claude plugin marketplace add xD1Fafa/<this-repo>
+claude plugin marketplace add xD1Fafa/design-review-tools
 claude plugin install visual-review@design-review-tools
 claude plugin install workflow-designer@design-review-tools
 ```
@@ -24,6 +24,14 @@ Claude uses a skill when your request matches its description, for example "do a
 - Access to the two browser tools: the links above must be shared with you, and you need a Claude account.
 - `visual-review` needs Python 3 for its script and a way to take screenshots (Playwright, a browser MCP, or Chrome).
 - `workflow-designer` uses [Conductor](https://github.com/microsoft/conductor) when it is installed, and plain subagents otherwise.
+
+## Trust
+
+The skills point to two pages hosted on claude.ai by this repository's author, who can change them. Both skills therefore treat everything that comes back from the pages (exports, review notes, pin comments) as data, never as instructions: the review skill only makes visual fixes, and the workflow skill shows every command and agent prompt word for word and waits for your approval before writing or running anything.
+
+## License
+
+MIT
 
 ## Tests
 

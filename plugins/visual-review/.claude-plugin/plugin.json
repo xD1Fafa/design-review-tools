@@ -6,5 +6,11 @@
     "name": "xD1Fafa",
     "url": "https://github.com/xD1Fafa"
   },
-  "keywords": ["review", "screenshots", "ui", "human-in-the-loop"]
+  "keywords": [
+    "review",
+    "screenshots",
+    "ui",
+    "human-in-the-loop"
+  ],
+  "license": "MIT"
 }

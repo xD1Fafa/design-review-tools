@@ -13,33 +13,52 @@ PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4
 
 class MakeReviewSetTest(unittest.TestCase):
     def setUp(self):
-        self.dir = Path(tempfile.mkdtemp())
-        (self.dir / "shots").mkdir()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        (self.dir / "set" / "shots").mkdir(parents=True)
         for n in ("home.png", "home-page.png"):
-            (self.dir / "shots" / n).write_bytes(PNG)
+            (self.dir / "set" / "shots" / n).write_bytes(PNG)
+        (self.dir / "id_rsa").write_text("SECRET")
+        (self.dir / "set" / "fake.png").write_text("not an image")
+
+    def spec(self, items):
+        p = self.dir / "set" / "items.json"
+        p.write_text(json.dumps(items))
+        return str(p)
 
     def test_images_become_items_with_unique_ids(self):
-        s = m.build("T", [self.dir / "shots/home.png", self.dir / "shots/home.png"])
+        s = m.build("T", [self.dir / "set/shots/home.png", self.dir / "set/shots/home.png"])
         self.assertEqual([i["id"] for i in s["items"]], ["home", "home-2"])
         self.assertTrue(s["items"][0]["image"].startswith("data:image/png;base64,"))
 
     def test_spec_paths_are_relative_to_the_spec(self):
-        spec = self.dir / "items.json"
-        spec.write_text(json.dumps([{"id": "home", "title": "Home", "image": "shots/home.png", "url": "https://x"},
-                                    {"title": "Copy", "text": "Release notes"}]))
-        s = m.build("T", spec=str(spec))
+        s = m.build("T", spec=self.spec([{"id": "home", "title": "Home", "image": "shots/home.png", "url": "https://x"},
+                                         {"title": "Copy", "text": "Release notes"}]))
         self.assertEqual(s["items"][0]["url"], "https://x")
         self.assertEqual(s["items"][1], {"id": "item2", "title": "Copy", "text": "Release notes"})
 
-    def test_item_without_image_or_text_is_refused(self):
-        spec = self.dir / "bad.json"
-        spec.write_text(json.dumps([{"title": "Nothing"}]))
+    def test_refuses_paths_outside_the_spec_folder(self):
+        for bad in ("../id_rsa", str(self.dir / "id_rsa"), "../set/../id_rsa"):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                m.build("T", spec=self.spec([{"image": bad}]))
+
+    def test_refuses_files_that_are_not_images(self):
         with self.assertRaises(SystemExit):
-            m.build("T", spec=str(spec))
+            m.build("T", [self.dir / "id_rsa"])  # no image extension
+        with self.assertRaises(SystemExit):
+            m.build("T", [self.dir / "set/fake.png"])  # image extension, not image content
+        with self.assertRaises(SystemExit):
+            m.build("T", spec=self.spec([{"image": "fake.png"}]))
+
+    def test_refuses_badly_shaped_specs(self):
+        for bad in ({"items": []}, ["text"], [{"title": "Nothing"}]):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                m.build("T", spec=self.spec(bad))
 
     def test_cli_writes_the_file(self):
         out = self.dir / "review.json"
-        m.main(["--title", "Run", "--out", str(out), str(self.dir / "shots/home-page.png")])
+        m.main(["--title", "Run", "--out", str(out), str(self.dir / "set/shots/home-page.png")])
         d = json.loads(out.read_text(encoding="utf-8"))
         self.assertEqual((d["title"], d["items"][0]["title"]), ("Run", "home page"))
 
